@@ -185,7 +185,7 @@ impl Display for Value<'_> {
             Self::Int(n) => &n.to_string(),
             Self::Float(n) => &n.to_string(),
             Self::Bool(b) => &b.to_string(),
-            Self::String(s) => &s,
+            Self::String(s) => s,
             Self::Type(t) => &t.to_string(),
             Self::Struct(s) => &format!(
                 "{{ {} }}",
@@ -231,7 +231,7 @@ fn count_returns(block: &[Stmt]) -> u32 {
                 ref else_body,
                 ..
             } => {
-                returns += count_returns(&body)
+                returns += count_returns(body)
                     + else_ifs
                         .iter()
                         .map(|(_, else_if_body)| count_returns(else_if_body))

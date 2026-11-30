@@ -10,6 +10,7 @@ use crate::{
 
 mod ast;
 mod cli;
+// mod compiler;
 mod errors;
 mod interpreter;
 mod lexer;

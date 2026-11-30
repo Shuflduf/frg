@@ -42,6 +42,6 @@ pub fn eval<'ast>(
         }
         None => Value::Undefined,
     };
-    state.declare(&name.inner, Variable::new(*vtype_name, declared, value));
+    state.declare(name.inner, Variable::new(*vtype_name, declared, value));
     Ok(())
 }

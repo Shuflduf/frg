@@ -195,7 +195,7 @@ fn exec_statements<'ast>(
                 variable_assignment::eval(state, variable, op, expr)?
             }
             Statement::Return(expr) => {
-                return expr.as_ref().map(|expr| eval(state, &expr)).transpose();
+                return expr.as_ref().map(|expr| eval(state, expr)).transpose();
             }
             Statement::StandaloneExpression(expr) => {
                 eval(state, expr)?;
@@ -513,7 +513,7 @@ fn resolve_lvalue<'ast>(
 ) -> Result<LValue<'ast>, Diagnostic> {
     match &expr.inner {
         Expression::Identifier(name) => {
-            let variable = state.lookup(*name).ok_or_else(|| {
+            let variable = state.lookup(name).ok_or_else(|| {
                 Diagnostic::basic(format!("undefined variable `{name}`"), expr.span)
             })?;
             let slot = Rc::clone(&variable.slot);
@@ -548,17 +548,17 @@ fn resolve_lvalue<'ast>(
             }
             // Expression::Identifier(name) => name.to_string(),
             other => {
-                return Err(Diagnostic::basic(
+                Err(Diagnostic::basic(
                     format!("cannot assign through `{}`", other.type_name()),
                     expr.span,
-                ));
+                ))
             }
         },
         _ => {
-            return Err(Diagnostic::basic(
+            Err(Diagnostic::basic(
                 "cannot assign to this expression",
                 expr.span,
-            ));
+            ))
         }
     }
 }
