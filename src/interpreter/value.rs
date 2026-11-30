@@ -3,9 +3,20 @@ use std::fmt::Display;
 use super::*;
 
 #[derive(Debug, Clone)]
-pub struct FunctionValue<'ast> {
+pub(crate) struct FunctionValue<'ast> {
     pub params: Vec<&'ast str>,
     pub body: Vec<Stmt<'ast>>,
+    pub captured: Option<Scope<'ast>>,
+}
+
+impl<'ast> FunctionValue<'ast> {
+    pub(crate) fn share(&self) -> Self {
+        Self {
+            params: self.params.clone(),
+            body: self.body.clone(),
+            captured: self.captured.as_ref().map(Scope::share),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -155,6 +166,22 @@ impl Value<'_> {
                 left: left.type_name(),
                 right: right.type_name(),
             }),
+        }
+    }
+    pub(crate) fn share(&self) -> Self {
+        match self {
+            Self::Struct(vars) => Self::Struct(
+                vars.iter()
+                    .map(|(name, var)| (name.clone(), var.share()))
+                    .collect(),
+            ),
+            Self::Module(vars) => Self::Module(
+                vars.iter()
+                    .map(|(name, var)| (name.clone(), var.share()))
+                    .collect(),
+            ),
+            Self::Function(function) => Self::Function(function.share()),
+            other => other.clone(),
         }
     }
 }

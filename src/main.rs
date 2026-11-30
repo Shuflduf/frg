@@ -36,6 +36,14 @@ fn run(args: RunArgs) {
 fn test() {
     let src = r#"
 mod maths = mod {
+    float PI = 3.28934
+    int _internal = 1
+
+    int() bump = || {
+        _internal += 1
+        return _internal
+    }
+
     int(int, int) add = |a, b| {
         return a + b
     }
@@ -47,9 +55,11 @@ mod maths = mod {
     }
 }
 
-int res = maths.add(7, 11)
-int res2 = maths.inner.sub(7, 11)
-return res + res2
+# TODO
+# maths.internal = 2
+
+
+return maths.bump() + maths.bump()
     "#;
     let filename = "tester.frg";
     execute(src, filename);

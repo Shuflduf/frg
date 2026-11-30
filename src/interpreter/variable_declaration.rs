@@ -7,6 +7,7 @@ pub fn eval<'ast>(
     name: &Spanned<&'ast str>,
     value: &Option<Expr<'ast>>,
 ) -> Result<(), Diagnostic> {
+    let (constant, private) = variable_flags(name.inner);
     let declared = match vtype {
         VarType::Custom(expr) => match super::eval(state, expr)? {
             Value::Type(t) => t,
@@ -42,6 +43,9 @@ pub fn eval<'ast>(
         }
         None => Value::Undefined,
     };
-    state.declare(name.inner, Variable::new(*vtype_name, declared, value));
+    state.declare(
+        name.inner,
+        Variable::with_flags(*vtype_name, declared, value, constant, private),
+    );
     Ok(())
 }

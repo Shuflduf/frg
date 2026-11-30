@@ -42,6 +42,8 @@ pub(crate) struct Slot<'ast> {
     vtype_name: Spanned<&'ast str>,
     vtype: TypeValue<'ast>,
     value: Value<'ast>,
+    constant: bool,
+    private: bool,
 }
 
 type SlotRef<'ast> = Rc<RefCell<Slot<'ast>>>;
@@ -56,6 +58,8 @@ impl<'ast> Clone for Slot<'ast> {
             vtype_name: self.vtype_name,
             vtype: self.vtype.clone(),
             value: self.value.clone(),
+            constant: self.constant,
+            private: self.private,
         }
     }
 }
@@ -70,28 +74,62 @@ impl<'ast> Clone for Variable<'ast> {
 
 impl<'ast> Variable<'ast> {
     fn new(vtype_name: Spanned<&'ast str>, vtype: TypeValue<'ast>, value: Value<'ast>) -> Self {
+        Self::with_flags(vtype_name, vtype, value, false, false)
+    }
+
+    fn with_flags(
+        vtype_name: Spanned<&'ast str>,
+        vtype: TypeValue<'ast>,
+        value: Value<'ast>,
+        constant: bool,
+        private: bool,
+    ) -> Self {
         Self {
             slot: Rc::new(RefCell::new(Slot {
                 vtype_name,
                 vtype,
                 value,
+                constant,
+                private,
             })),
         }
     }
 
     fn value(&self) -> Value<'ast> {
-        self.slot.borrow().value.clone()
+        self.slot.borrow().value.share()
+    }
+
+    fn is_private(&self) -> bool {
+        self.slot.borrow().private
+    }
+
+    pub(crate) fn share(&self) -> Self {
+        Self {
+            slot: Rc::clone(&self.slot),
+        }
     }
 }
 
 #[derive(Debug, Clone, Default)]
-struct Scope<'ast> {
+pub(crate) struct Scope<'ast> {
     variables: HashMap<String, Variable<'ast>>,
 }
 
 #[derive(Debug, Clone)]
-struct State<'ast> {
+pub(crate) struct State<'ast> {
     scopes: Vec<Scope<'ast>>,
+}
+
+impl<'ast> Scope<'ast> {
+    pub(crate) fn share(&self) -> Self {
+        Self {
+            variables: self
+                .variables
+                .iter()
+                .map(|(name, var)| (name.clone(), var.share()))
+                .collect(),
+        }
+    }
 }
 
 impl<'ast> State<'ast> {
@@ -99,6 +137,13 @@ impl<'ast> State<'ast> {
         Self {
             scopes: vec![Scope::default()],
         }
+    }
+
+    fn capture_scope(&self) -> Scope<'ast> {
+        self.scopes
+            .last()
+            .expect("state should have at least one scope")
+            .share()
     }
 
     fn lookup(&self, name: &str) -> Option<&Variable<'ast>> {
@@ -139,6 +184,11 @@ pub fn run<'ast>(program: &[Stmt<'ast>]) -> Result<Option<Value<'ast>>, Diagnost
     exec_statements(&mut state, program)
 }
 
+fn variable_flags(name: &str) -> (bool, bool) {
+    let private = name.starts_with('_');
+    let constant = !name.chars().any(|c| c.is_ascii_lowercase());
+    (constant, private)
+}
 fn deref_value<'ast>(
     state: &mut State<'ast>,
     expr: &Expr<'ast>,
@@ -230,7 +280,12 @@ fn eval<'ast>(state: &mut State<'ast>, expr: &Expr<'ast>) -> Result<Value<'ast>,
             let result = exec_statements(state, body);
             let scope = state.pop_scope();
             result?;
-            Ok(Value::Module(scope.variables))
+            let members = scope
+                .variables
+                .into_iter()
+                .filter(|(_, variable)| !variable.is_private())
+                .collect();
+            Ok(Value::Module(members))
         }
         Expression::BinaryOperation { left, op, right } => {
             binary_operation::eval(state, expr.span, left, op, right)
@@ -262,6 +317,7 @@ fn eval<'ast>(state: &mut State<'ast>, expr: &Expr<'ast>) -> Result<Value<'ast>,
         Expression::FunctionLiteral { params, body } => Ok(Value::Function(FunctionValue {
             params: params.clone(),
             body: body.clone(),
+            captured: Some(state.capture_scope()),
         })),
         Expression::VecLiteral(values) => {
             let values = values
@@ -335,13 +391,19 @@ fn call_value<'ast>(
                 arguments.push(eval(state, param)?);
             }
             let mut local = state.clone();
+            if let Some(captured) = function.captured {
+                local.scopes.push(captured.share())
+            }
+            local.push_scope();
             for (name, value) in function.params.iter().zip(arguments) {
                 local.declare(
                     name,
                     Variable::new(Spanned { inner: *name, span }, type_of_value(&value), value),
                 );
             }
-            Ok(exec_statements(&mut local, &function.body)?.unwrap_or(Value::Undefined))
+            let result = exec_statements(&mut local, &function.body);
+            local.pop_scope();
+            Ok(result?.unwrap_or(Value::Undefined))
         }
         Value::Type(TypeValue::List(elem)) => Ok(Value::Type(TypeValue::List(elem))),
         Value::Type(vtype) => {
@@ -547,18 +609,14 @@ fn resolve_lvalue<'ast>(
                 })
             }
             // Expression::Identifier(name) => name.to_string(),
-            other => {
-                Err(Diagnostic::basic(
-                    format!("cannot assign through `{}`", other.type_name()),
-                    expr.span,
-                ))
-            }
-        },
-        _ => {
-            Err(Diagnostic::basic(
-                "cannot assign to this expression",
+            other => Err(Diagnostic::basic(
+                format!("cannot assign through `{}`", other.type_name()),
                 expr.span,
-            ))
-        }
+            )),
+        },
+        _ => Err(Diagnostic::basic(
+            "cannot assign to this expression",
+            expr.span,
+        )),
     }
 }

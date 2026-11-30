@@ -9,6 +9,12 @@ pub fn eval<'ast>(
     let value = super::eval(state, expr)?;
     // let variable_entry = get_variable(state, variable)?;
     let target = resolve_lvalue(state, variable)?;
+    if target.slot.borrow().constant {
+        return Err(Diagnostic::basic(
+            "cannot assign to a constant",
+            variable.span,
+        ));
+    }
     let map_op_err = |e: OpError| Diagnostic::basic(e.to_string(), expr.span);
     if !value_matches_type(&target.vtype, &value) {
         let found = value.type_name();
