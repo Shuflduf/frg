@@ -256,7 +256,7 @@ fn exec_statements<'ast>(
                     return Ok(Some(value));
                 }
             }
-            Statement::Use { path, wildcard } => todo!(),
+            Statement::Use { path, wildcard } => use_statement::eval(state, path, *wildcard)?,
         }
     }
 
