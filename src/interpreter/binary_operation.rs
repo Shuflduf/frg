@@ -6,8 +6,8 @@ pub fn eval<'ast>(
     op: &BinaryOperator,
     right: &Expr<'ast>,
 ) -> Result<Value<'ast>, Diagnostic> {
-    let left = super::eval(state, left)?;
-    let right = super::eval(state, right)?;
+    let left = super::deref_value_value(super::eval(state, left)?, span)?;
+    let right = super::deref_value_value(super::eval(state, right)?, span)?;
     let map_op_err = |e: OpError| Diagnostic::basic(e.to_string(), span);
     match op {
         BinaryOperator::Add => left.add(right).map_err(map_op_err),

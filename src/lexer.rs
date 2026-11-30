@@ -191,7 +191,7 @@ pub enum Token<'src> {
     #[regex("[0-9]+", |lex| lex.slice().parse::<i64>().map_err(|_| LexError::InvalidNumber(lex.slice().to_owned())))]
     IntLiteral(i64),
 
-    #[regex(r"([0-9]+\.[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?", |lex| {
+    #[regex(r"([0-9]+\.[0-9]+|\.[0-9]+)([eE][+-]?[0-9]+)?", |lex| {
         lex.slice().parse::<f64>().map_err(|_| LexError::InvalidNumber(lex.slice().to_owned()))
     })]
     FloatLiteral(f64),

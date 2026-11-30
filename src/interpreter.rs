@@ -195,7 +195,14 @@ fn deref_value<'ast>(
     expr: &Expr<'ast>,
     span: SimpleSpan,
 ) -> Result<Value<'ast>, Diagnostic> {
-    let mut value = eval(state, expr)?;
+    deref_value_value(eval(state, expr)?, span)
+}
+
+fn deref_value_value<'ast>(
+    mut value: Value<'ast>,
+    span: SimpleSpan,
+) -> Result<Value<'ast>, Diagnostic> {
+    // let mut value = eval(state, expr)?;
     for _ in 0..64 {
         match value {
             Value::Reference(slot) => value = slot.borrow().value.clone(),
@@ -434,14 +441,23 @@ fn method_reciever<'ast>(
         return Ok(Value::Reference(Rc::clone(&variable.slot)));
     }
     match value {
-        Value::Reference(value) => Ok(Value::Reference(value)),
-        other => Err(Diagnostic::basic(
-            format!(
-                "method reciever must be referenceable, found `{}`",
-                other.type_name()
-            ),
-            parent.span,
-        )),
+        Value::Reference(slot) => Ok(Value::Reference(slot)),
+        other => Ok(Value::Reference(Rc::new(RefCell::new(Slot {
+            vtype_name: Spanned {
+                inner: "receiver",
+                span: parent.span,
+            },
+            vtype: type_of_value(&other),
+            value: other,
+            constant: false,
+            private: false,
+        })))), // other => Err(Diagnostic::basic(
+               //     format!(
+               //         "method reciever must be referenceable, found `{}`",
+               //         other.type_name()
+               //     ),
+               //     parent.span,
+               // )),
     }
 }
 

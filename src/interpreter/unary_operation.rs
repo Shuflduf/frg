@@ -38,7 +38,7 @@ pub fn eval<'ast>(
                 span,
             )),
         },
-        UnaryOperator::Negative => super::eval(state, right)?
+        UnaryOperator::Negative => super::deref_value_value(super::eval(state, right)?, span)?
             .neg()
             .map_err(|e| Diagnostic::basic(e.to_string(), span)),
         other => Err(Diagnostic::basic(
