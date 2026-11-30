@@ -1,4 +1,4 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::{cell::RefCell, collections::HashMap, path::Path, rc::Rc};
 
 use chumsky::span::{SimpleSpan, Spanned};
 
@@ -179,7 +179,7 @@ struct LValue<'ast> {
     vtype_name: Spanned<&'ast str>,
 }
 
-pub fn run<'ast>(program: &[Stmt<'ast>]) -> Result<Option<Value<'ast>>, Diagnostic> {
+pub fn run<'ast>(program: &[Stmt<'ast>], path: &Path) -> Result<Option<Value<'ast>>, Diagnostic> {
     let mut state = State::new();
 
     exec_statements(&mut state, program)
@@ -527,6 +527,10 @@ fn value_matches_type<'ast>(vtype: &TypeValue<'ast>, value: &Value<'ast>) -> boo
         (TypeValue::Primitive(VarType::Str), Value::String(_)) => true,
         (TypeValue::Primitive(VarType::Type), Value::Type(_)) => true,
         (TypeValue::Primitive(VarType::Module), Value::Module(_)) => true,
+        (TypeValue::Primitive(VarType::Module), Value::Reference(slot)) => {
+            let slot = slot.borrow();
+            matches!(&slot.value, Value::Module(_))
+        }
         (TypeValue::Primitive(_), _) => false,
         (TypeValue::List(elem), Value::List(values)) => {
             values.iter().all(|value| value_matches_type(elem, value))

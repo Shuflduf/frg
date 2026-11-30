@@ -110,6 +110,9 @@ pub enum Token<'src> {
     #[token("&")]
     #[strum(to_string = "&")]
     Ampersand,
+    #[token("@")]
+    #[strum(to_string = "@")]
+    At,
 
     #[token("==")]
     #[strum(to_string = "==")]

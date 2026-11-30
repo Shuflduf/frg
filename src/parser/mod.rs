@@ -245,7 +245,25 @@ where
         .as_context()
         .boxed();
 
+    let builtin_args = choice((expr.clone().map(Some), tok(Token::Comma).map(|_| None)))
+        .repeated()
+        .collect::<Vec<_>>()
+        .map(|items| items.into_iter().flatten().collect::<Vec<_>>())
+        .delimited_by(left_paren.clone(), right_paren.clone())
+        .boxed();
+    let builtin_call = tok(Token::At)
+        .ignore_then(name.clone())
+        .then(builtin_args)
+        .map_with(|(name, params), e| Spanned {
+            inner: Expression::BuiltinCall { name, params },
+            span: e.span(),
+        })
+        .labelled("builtin call")
+        .as_context()
+        .boxed();
+
     let atom = choice((
+        builtin_call,
         struct_type_decl,
         function_literal,
         vec_literal,

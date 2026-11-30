@@ -11,6 +11,7 @@ use crate::lexer::Token;
 pub struct Diagnostic {
     message: String,
     labels: Vec<Spanned<String>>,
+    source: Option<(String, String)>,
 }
 
 // pub struct DiagnosticLabel {
@@ -48,6 +49,7 @@ impl Diagnostic {
         Self {
             message: message.into(),
             labels: vec![],
+            source: None,
         }
     }
 
@@ -64,7 +66,23 @@ impl Diagnostic {
         self
     }
 
+    pub fn with_prefix(mut self, prefix: impl Into<String>, span: SimpleSpan) -> Self {
+        self.message = format!("{}: {}", prefix.into(), self.message);
+        self
+    }
+
+    pub fn with_source(mut self, source: &str, filename: &str) -> Self {
+        if self.source.is_none() {
+            self.source = Some((source.to_string(), filename.to_string()))
+        }
+        self
+    }
+
     pub fn report(&self, source: &str, filename: &str) {
+        let (source, filename) = match &self.source {
+            Some((source, filename)) => (source.as_str(), filename.as_str()),
+            None => (source, filename),
+        };
         let mut colours = ColorGenerator::new();
         let mut labels: Vec<&Spanned<String>> = self.labels.iter().collect();
         labels.sort_by_key(|label| label.span.start);

@@ -1,4 +1,4 @@
-use std::{fs, time::Instant};
+use std::{fs, path::Path, time::Instant};
 
 use chumsky::prelude::*;
 use clap::Parser as _;
@@ -30,24 +30,24 @@ fn run(args: RunArgs) {
     let filename = args.file.file_name().expect("Invalid filename");
     let src = fs::read_to_string(&args.file).expect("Failed to read from file");
     println!("{filename:?} {src:?}");
-    execute(&src, filename.to_str().unwrap());
+    execute(&src, &args.file);
 }
 
 fn test() {
     let src = r#"
-int(&int, int) add = |a, b| {
-    return *a + b
-}
+mod thingies = @import("examples/modules.frg")
+use thingies.maths.add
 
-int value = 7
-
-return (7).add(11)
+return add(7, 11)
     "#;
-    let filename = "tester.frg";
-    execute(src, filename);
+    execute(src, Path::new("tester.frg"));
 }
 
-fn execute(src: &str, filename: &str) {
+fn execute(src: &str, path: &Path) {
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("<unknown>");
     let now = Instant::now();
 
     let tokens = match lexer::lex(src) {
@@ -105,10 +105,10 @@ fn execute(src: &str, filename: &str) {
         }
     };
     println!("Parse: {:.5}s", now.elapsed().as_secs_f64());
-    // println!("{ast:#?}");
+    println!("{ast:#?}");
 
     let mut res = None;
-    match interpreter::run(&ast) {
+    match interpreter::run(&ast, path) {
         Ok(output) => res = output,
         Err(eval_err) => eval_err.report(src, filename),
     };
