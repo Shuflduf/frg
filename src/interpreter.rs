@@ -1,4 +1,9 @@
-use std::{cell::RefCell, collections::HashMap, path::Path, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 use chumsky::span::{SimpleSpan, Spanned};
 
@@ -116,9 +121,17 @@ pub(crate) struct Scope<'ast> {
     variables: HashMap<String, Variable<'ast>>,
 }
 
+#[derive(Debug, Default)]
+struct ImportContext<'ast> {
+    modules: HashMap<PathBuf, SlotRef<'ast>>,
+    loading: HashMap<PathBuf, SlotRef<'ast>>,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct State<'ast> {
     scopes: Vec<Scope<'ast>>,
+    imports: Rc<RefCell<ImportContext<'ast>>>,
+    dir: PathBuf,
 }
 
 impl<'ast> Scope<'ast> {
@@ -131,12 +144,23 @@ impl<'ast> Scope<'ast> {
                 .collect(),
         }
     }
+
+    fn to_module(self) -> Value<'ast> {
+        Value::Module(
+            self.variables
+                .into_iter()
+                .filter(|(_, variable)| !variable.is_private())
+                .collect(),
+        )
+    }
 }
 
 impl<'ast> State<'ast> {
-    fn new() -> Self {
+    fn new(imports: Rc<RefCell<ImportContext<'ast>>>, dir: PathBuf) -> Self {
         Self {
             scopes: vec![Scope::default()],
+            imports,
+            dir,
         }
     }
 
@@ -179,8 +203,23 @@ struct LValue<'ast> {
     vtype_name: Spanned<&'ast str>,
 }
 
+fn resolve_import_path(path: &Path, dir: &Path) -> PathBuf {
+    let joined = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        dir.join(path)
+    };
+    joined.canonicalize().unwrap_or(joined)
+}
+
 pub fn run<'ast>(program: &[Stmt<'ast>], path: &Path) -> Result<Option<Value<'ast>>, Diagnostic> {
-    let mut state = State::new();
+    let imports = Rc::new(RefCell::new(ImportContext::default()));
+    let dir = path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf();
+    preload_imports(&imports, &dir, program)?;
+    let mut state = State::new(imports, dir);
 
     exec_statements(&mut state, program)
 }
