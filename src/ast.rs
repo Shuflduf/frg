@@ -133,6 +133,10 @@ pub enum Statement<'src> {
         expr: Expr<'src>,
     },
     Return(Option<Expr<'src>>),
+    Use {
+        path: Box<Expr<'src>>,
+        wildcard: bool,
+    },
     StandaloneExpression(Expr<'src>),
     Block(Vec<Stmt<'src>>),
 }

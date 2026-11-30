@@ -171,6 +171,9 @@ pub enum Token<'src> {
     #[token("mod")]
     #[strum(to_string = "mod")]
     Module,
+    #[token("use")]
+    #[strum(to_string = "use")]
+    Use,
 
     #[token("true")]
     #[strum(to_string = "true")]

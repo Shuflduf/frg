@@ -35,31 +35,21 @@ fn run(args: RunArgs) {
 
 fn test() {
     let src = r#"
-mod maths = mod {
-    float PI = 3.28934
-    int _internal = 1
+// mod maths = mod {
+//     int(int, int) add = |a, b| {
+//         return a + b
+//     }
 
-    int() bump = || {
-        _internal += 1
-        return _internal
-    }
+//     mod inner = mod {
+//         int(int, int) sub = |a, b| {
+//             return a - b
+//         }
+//     }
+// }
 
-    int(int, int) add = |a, b| {
-        return a + b
-    }
+use maths.add().fuck.*
 
-    mod inner = mod {
-        int(int, int) sub = |a, b| {
-            return a - b
-        }
-    }
-}
-
-# TODO
-# maths.internal = 2
-
-
-return maths.bump() + maths.bump()
+// return add(7, 11)
     "#;
     let filename = "tester.frg";
     execute(src, filename);
@@ -123,7 +113,7 @@ fn execute(src: &str, filename: &str) {
         }
     };
     println!("Parse: {:.5}s", now.elapsed().as_secs_f64());
-    // println!("{ast:#?}");
+    println!("{ast:#?}");
 
     let mut res = None;
     match interpreter::run(&ast) {

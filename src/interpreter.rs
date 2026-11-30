@@ -18,6 +18,7 @@ mod index_access;
 mod member_access;
 mod struct_literal;
 mod unary_operation;
+mod use_statement;
 mod value;
 mod variable_assignment;
 mod variable_declaration;
@@ -255,6 +256,7 @@ fn exec_statements<'ast>(
                     return Ok(Some(value));
                 }
             }
+            Statement::Use { path, wildcard } => todo!(),
         }
     }
 

@@ -45,6 +45,7 @@ where
         just(Token::TypeType),
         just(Token::VoidType),
         just(Token::Module),
+        just(Token::Use),
         just(Token::StructDecl),
         just(Token::If),
         just(Token::Return),
@@ -505,6 +506,18 @@ where
             .spanned()
             .boxed();
 
+        let use_stmt = tok(Token::Use)
+            .ignore_then(expr_rec.clone())
+            .then(tok(Token::Period).ignore_then(tok(Token::Star)).or_not())
+            .map(|(path, wildcard)| Statement::Use {
+                path: Box::new(path),
+                wildcard: wildcard.is_some(),
+            })
+            .labelled("use statement")
+            .as_context()
+            .spanned()
+            .boxed();
+
         let var_assign = expr_rec
             .clone()
             .then(choice((
@@ -561,6 +574,7 @@ where
 
         choice((
             return_stmt,
+            use_stmt,
             var_decl,
             var_assign,
             if_stmt,
