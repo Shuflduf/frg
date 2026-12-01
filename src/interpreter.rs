@@ -18,6 +18,7 @@ use crate::{
 use value::Value;
 
 mod binary_operation;
+mod builtins;
 mod if_statement;
 mod index_access;
 mod member_access;
@@ -377,6 +378,23 @@ fn eval<'ast>(state: &mut State<'ast>, expr: &Expr<'ast>) -> Result<Value<'ast>,
         Expression::FunctionCall { function, params } => {
             eval_call(state, expr.span, function, params, None)
         }
+        Expression::BuiltinCall { name, params } => match (*name, params.as_slice()) {
+            ("import", [path]) => {
+                if let Expression::Literal(Literal::Str(path)) = &path.inner {
+                    load_import(&state.imports, Path::new(path), &state.dir, expr.span)
+                } else {
+                    Err(Diagnostic::basic(
+                        "import path must be a string literal",
+                        path.span,
+                    ))
+                }
+            }
+            ("import", _) => Err(Diagnostic::basic("import expects one argument", expr.span)),
+            (name, _) => Err(Diagnostic::basic(
+                format!("unknown builtin `{name}`"),
+                expr.span,
+            )),
+        },
         _ => todo!(),
     }
 }
