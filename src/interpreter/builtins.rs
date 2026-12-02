@@ -6,4 +6,15 @@ pub fn preload_imports<'ast>(
     program: &[Stmt<'ast>],
 ) -> Result<(), Diagnostic> {
     // std::cmp::Ord
+    Ok(())
+}
+
+pub fn load_import<'ast>(
+    imports: &Rc<RefCell<ImportContext<'ast>>>,
+    path: &Path,
+    dir: &Path,
+    span: SimpleSpan,
+) -> Result<Value<'ast>, Diagnostic> {
+    // Err(dia)
+    todo!()
 }

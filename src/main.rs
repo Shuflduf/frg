@@ -35,10 +35,20 @@ fn run(args: RunArgs) {
 
 fn test() {
     let src = r#"
-mod thingies = @import("examples/modules.frg")
-use thingies.maths.add
+// mod thingies = @import("examples/modules.frg")
+// use thingies.maths.add
 
-return add(7, 11)
+// return add(7, 11)
+
+void(&int) inc = |ref| {
+    ref.* += 1;
+    *ref += 1
+}
+
+int val = 2
+val.inc()
+
+return val
     "#;
     execute(src, Path::new("tester.frg"));
 }

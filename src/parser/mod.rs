@@ -18,6 +18,7 @@ enum Postfix<'src> {
     Index(Spanned<Expr<'src>>),
     Member(Spanned<&'src str>),
     StructLiteral(Spanned<Vec<(&'src str, Expr<'src>)>>),
+    Dereference(SimpleSpan),
 }
 
 fn binary<'src>(lhs: Expr<'src>, op: BinaryOperator, rhs: Expr<'src>) -> Expr<'src> {
@@ -349,10 +350,17 @@ where
         .as_context()
         .boxed();
 
+    let zig_deref = tok(Token::Period)
+        .then(tok(Token::Star))
+        .map_with(|_, e| Postfix::Dereference(e.span()))
+        .labelled("dereference")
+        .as_context()
+        .boxed();
+
     let postfix_op: P<'src, I, Postfix<'src>> = if allow_struct_literal {
-        choice((func_args, index, member, struct_literal)).boxed()
+        choice((func_args, index, member, zig_deref, struct_literal)).boxed()
     } else {
-        choice((func_args, index, member)).boxed()
+        choice((func_args, index, member, zig_deref)).boxed()
     };
     let postfix = atom
         .foldl(postfix_op.repeated(), |base, op| {
@@ -385,6 +393,13 @@ where
                         fields: fields.inner,
                     },
                     span: SimpleSpan::from(start..fields.span.end),
+                },
+                Postfix::Dereference(span) => Spanned {
+                    inner: Expression::UnaryOperation {
+                        op: UnaryOperator::Dereference,
+                        right: Box::new(base),
+                    },
+                    span: SimpleSpan::from(start..span.end),
                 },
             }
         })

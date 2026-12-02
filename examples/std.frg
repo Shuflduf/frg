@@ -5,14 +5,18 @@ std.time
 	type Instant
 	type Duration
 	int(&Instant) unix_time
-	Instant std.time.now()
+	Instant() now // ex std.time.now()
 
-std.list
+std.collections
 	type(type) list // ex: list(int)
 	list(Ord)(&list(Ord)) sorted
 	void(&list(Ord)) sort
-	void(&list(Add)) sum
-	&list(Ord) impl Add
+	Add(&list(Add)) sum
+
+	Any(&list(Any)) pop
+	void(&list(Any), Any) push
+
+	list(Any) impl Add // ex: [1, 2] + [2, 5]
 
 std.traits
 	// kinda like std::cmp::Ord

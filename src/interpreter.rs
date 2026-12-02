@@ -13,7 +13,10 @@ use crate::{
         UnaryOperator, VarType,
     },
     errors::{Diagnostic, OpError},
-    interpreter::value::FunctionValue,
+    interpreter::{
+        builtins::{load_import, preload_imports},
+        value::FunctionValue,
+    },
 };
 use value::Value;
 

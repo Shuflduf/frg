@@ -1,3 +1,7 @@
+// traits are generic types
+// functions can either accept specific types or generic types (traits)
+// functions can also accept the Any trait, which is a trait that every type impls, ex. list(Any) impl Add
+
 trait Smash = trait {
 	int(&Smash, int) crunch,
 	str(&Smash) name,
@@ -25,6 +29,9 @@ str impl Smash {
 	}
 }
 
+Smash my_str = "nine"
+Smash my_int = 11
+
 void(Smash) shitter = |shit| {
 	shit.crunch(4)
 	Smash.crunch(&shit, 4)
@@ -33,7 +40,7 @@ shitter(7)
 shitter("seven")
 
 str impl std.traits.Ord {
-	compare = |self, other| {
+	cmp = |self, other| {
 		if self.len > other.len {
 			return std.traits.OrdResult.Greater
 		} else if other.len > self.len {
@@ -80,4 +87,4 @@ int(&list(&SortAndSum)) sort_and_sum = |nums| {
 
 list(int) im_so_fucking_tired = [3, 1, 4, 1, 5]
 
-int sum = im_so_fucking_tired.sort_and_sum()
+int unbeatable = im_so_fucking_tired.sort_and_sum()
