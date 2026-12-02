@@ -586,14 +586,18 @@ where
 
         let else_if = else_kw
             .clone()
-            .ignore_then(if_kw.clone())
+            .repeated()
+            .at_least(1)
+            .ignore_then(if_kw.clone().repeated())
             .ignore_then(condition_rec.clone())
             .then(block.clone());
         let if_stmt = if_kw
+            .repeated()
+            .at_least(1)
             .ignore_then(condition_rec.clone())
             .then(block.clone())
             .then(else_if.repeated().collect::<Vec<_>>())
-            .then(else_kw.ignore_then(block).or_not())
+            .then(else_kw.repeated().at_least(1).ignore_then(block).or_not())
             .map(|(((condition, body), else_ifs), else_body)| Statement::If {
                 condition,
                 body,

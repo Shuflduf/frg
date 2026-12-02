@@ -40,15 +40,15 @@ fn test() {
 
 // return add(7, 11)
 
-void(&int) inc = |ref| {
-    ref.* += 1;
-    *ref += 1
-}
+ if if if 8 > 2 {
 
-int val = 2
-val.inc()
-
-return val
+ } else else if if 2 < 8 {
+     
+ } else else false {
+     
+ } else else {
+     
+ }
     "#;
     execute(src, Path::new("tester.frg"));
 }
