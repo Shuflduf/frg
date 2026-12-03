@@ -1,6 +1,17 @@
 use super::*;
 
-pub fn visit_expr_imports<'ast>(
+pub fn visit_block_imports<'ast>(
+    imports: &Rc<RefCell<ImportContext<'ast>>>,
+    dir: &Path,
+    body: &[Stmt<'ast>],
+) -> Result<(), Diagnostic> {
+    for stmt in body {
+        visit_stmt_imports(imports, dir, stmt)?;
+    }
+    Ok(())
+}
+
+fn visit_expr_imports<'ast>(
     imports: &Rc<RefCell<ImportContext<'ast>>>,
     dir: &Path,
     expr: &Expr<'ast>,
@@ -54,6 +65,7 @@ pub fn visit_expr_imports<'ast>(
             }
             _ => todo!("{name}"),
         },
+        Expression::ModuleLiteral(body) => visit_block_imports(imports, dir, body)?,
         _ => todo!("{expr:?}"),
     }
     Ok(())
@@ -99,14 +111,6 @@ fn visit_stmt_imports<'ast>(
         Statement::Block(body) => visit_block_imports(imports, dir, body)?,
         Statement::Void(expr) => visit_expr_imports(imports, dir, expr)?,
     }
-    Ok(())
-}
-
-fn visit_block_imports<'ast>(
-    imports: &Rc<RefCell<ImportContext<'ast>>>,
-    dir: &Path,
-    expr: &[Stmt<'ast>],
-) -> Result<(), Diagnostic> {
     Ok(())
 }
 

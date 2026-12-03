@@ -66,7 +66,7 @@ impl Diagnostic {
         self
     }
 
-    pub fn with_prefix(mut self, prefix: impl Into<String>, span: SimpleSpan) -> Self {
+    pub fn with_prefix(mut self, prefix: impl Into<String>) -> Self {
         self.message = format!("{}: {}", prefix.into(), self.message);
         self
     }
