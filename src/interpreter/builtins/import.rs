@@ -79,7 +79,7 @@ fn visit_stmt_imports<'ast>(
     match &stmt.inner {
         Statement::Use { .. } => {}
         Statement::VariableDeclaration { vtype, value, .. } => {
-            visit_vtype_imports(imports, dir, &vtype)?;
+            visit_vtype_imports(imports, dir, vtype)?;
             if let Some(value) = value {
                 visit_expr_imports(imports, dir, value)?;
             }

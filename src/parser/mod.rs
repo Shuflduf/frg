@@ -611,10 +611,15 @@ where
 
         let void_stmt = tok(Token::VoidType)
             .ignore_then(expr_rec)
-            .map(|expr| Statement::Void(expr));
+            .map(Statement::Void)
+            .labelled("void statement")
+            .as_context()
+            .spanned()
+            .boxed();
 
         choice((
             return_stmt,
+            void_stmt,
             use_stmt,
             var_decl,
             var_assign,

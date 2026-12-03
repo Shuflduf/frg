@@ -207,15 +207,6 @@ struct LValue<'ast> {
     vtype_name: Spanned<&'ast str>,
 }
 
-fn resolve_import_path(path: &Path, dir: &Path) -> PathBuf {
-    let joined = if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        dir.join(path)
-    };
-    joined.canonicalize().unwrap_or(joined)
-}
-
 pub fn run<'ast>(program: &[Stmt<'ast>], path: &Path) -> Result<Option<Value<'ast>>, Diagnostic> {
     let imports = Rc::new(RefCell::new(ImportContext::default()));
     let dir = path
