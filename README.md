@@ -365,4 +365,4 @@ frg build file.frg # compiles into a static binary
 frg brun file.frg # builds and runs
 ```
 
-[1]: Currently an interpreted language, but it will be compiled eventually
+[^1]: Currently an interpreted language, but it will be compiled eventually
