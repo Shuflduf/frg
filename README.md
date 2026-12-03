@@ -4,7 +4,7 @@
 
 <div align="center">
 
-Compiled^[1] Frogramming Language
+**Compiled[^1] Frogramming Language, made for ME**
 
 </div>
 
@@ -63,6 +63,7 @@ std.debug.print("{jumps_remaining} jumps left on {wisest_frg.name}")
 - Enums (`EnumName`)
 - References (`&int`)
 - Modules (`mod`)
+- Void (`void`) (for functions that return nothing) (the value of `undefined` is void)
 - Type (the type of types) (`type`)
 
 ## Plagiarized
@@ -114,7 +115,13 @@ get_a_type(0) this_is_str = ""
 
 ### Semicolons (invented by javascript because i hate javascript and i hate semicolons):
 ```rs
-// scroll up to the part about semicolons i hate talking about them more than i need too
+void nothing_good = undefined;
+int value = 5;;;;;;;;;
+```
+
+semicolons are useless like 99% of the time they can be ommited
+```rs
+type() func = || {return int} func = || {return float} func() value = 2.4 value = 3.41
 ```
 
 ### STRUCTS!! FROM HIT LANGUAGE RUST!!
@@ -124,8 +131,8 @@ type Person = struct {
 	str name,
 }
 Person josch = Person {
-	age: 912,
-	name: "ojshsc"
+	age = 912,
+	name = "ojshsc"
 }
 ```
 

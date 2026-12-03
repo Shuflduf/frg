@@ -40,15 +40,7 @@ fn test() {
 
 // return add(7, 11)
 
- if if if 8 > 2 {
-
- } else else if if 2 < 8 {
-     
- } else else false {
-     
- } else else {
-     
- }
+type() func = || {return int} func = || {return float} func() value = 2.4 value = 3.41
     "#;
     execute(src, Path::new("tester.frg"));
 }
