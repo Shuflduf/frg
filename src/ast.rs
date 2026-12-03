@@ -139,4 +139,5 @@ pub enum Statement<'src> {
     },
     StandaloneExpression(Expr<'src>),
     Block(Vec<Stmt<'src>>),
+    Void(Expr<'src>),
 }

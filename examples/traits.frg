@@ -22,7 +22,7 @@ int impl Smash {
 
 str impl Smash {
 	crunch = |self, other| {
-		return self.len + other
+		return self.len() + other
 	}
 	name = |self| {
 		return self + " the fucker"
@@ -41,9 +41,9 @@ shitter("seven")
 
 str impl std.traits.Ord {
 	cmp = |self, other| {
-		if self.len > other.len {
+		if self.len() > other.len() {
 			return std.traits.OrdResult.Greater
-		} else if other.len > self.len {
+		} else if other.len() > self.len() {
 			return std.traits.OrdResult.Less
 		} else {
 			return std.traits.OrdResult.Equal

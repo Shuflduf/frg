@@ -609,6 +609,10 @@ where
             .spanned()
             .boxed();
 
+        let void_stmt = tok(Token::VoidType)
+            .ignore_then(expr_rec)
+            .map(|expr| Statement::Void(expr));
+
         choice((
             return_stmt,
             use_stmt,

@@ -307,6 +307,7 @@ fn exec_statements<'ast>(
                 }
             }
             Statement::Use { path, wildcard } => use_statement::eval(state, path, *wildcard)?,
+            Statement::Void(expr) => _ = eval(state, expr)?,
         }
     }
 
