@@ -6,7 +6,7 @@
 
 Compiled^[1] Frogramming Language
 
-<div>
+</div>
 
 # Showcase
 ```rs
