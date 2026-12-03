@@ -1,5 +1,7 @@
 use super::*;
 
+mod import;
+
 pub fn preload_imports<'ast>(
     imports: &Rc<RefCell<ImportContext<'ast>>>,
     dir: &Path,

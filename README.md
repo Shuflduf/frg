@@ -1,7 +1,6 @@
 # frg
 *Version 2.0* (or 4.0 if going by the Rust version)
 
-
 <div align="center">
 
 **Compiled[^1] Frogramming Language, made for ME**
