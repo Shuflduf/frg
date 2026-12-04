@@ -1,3 +1,6 @@
+// NOT PROPER GRAMMAR, DO NOT TRY AND RUN THIS EXAMPLE
+
+// used with
 mod std = @import("std")
 
 std.time
