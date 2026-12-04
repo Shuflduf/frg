@@ -2,9 +2,9 @@ mod std = @import("std")
 
 std.time
 	// TODO
-	type Instant
-	type Duration
-	int(&Instant) unix_time
+	type Instant // stores seconds and nanoseconds
+	type Duration // stores seconds and nanoseconds
+	int(&Instant) unix_time // seconds
 	Instant() now // ex std.time.now()
 
 std.collections
@@ -30,3 +30,11 @@ std.traits
 	trait Div { Div(&Div, &Div) quo } // /, /=
 	trait Mod { Mod(&Mod, &Mod) rmd } // %, %=
 	trait Neg { Neg(&Neg) neg } // -
+
+std.rand
+	int() rand_int // any random int
+	int(int, int) rand_int_range // min and max (right exclusive)
+	float() rand_float // 0.0 - 1.0
+	float(float, float) rand_float_range // min and max (right exclusive)
+	
+	

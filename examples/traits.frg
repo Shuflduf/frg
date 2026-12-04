@@ -56,7 +56,7 @@ bool is_longer = "hiiiiiiii" > "byee"
 type vec2 = struct { int x, int y }
 
 mod has_impls = mod {
-	vec2 impl std.traits.Add {
+	impl vec2_add = vec2 impl std.traits.Add {
 		sum = |self, other| {
 			return vec2 { x = self.x + other.x, y = self.y + other.y }
 		}
@@ -66,17 +66,34 @@ mod has_impls = mod {
 			return vec2 { x = self.x - other.x, y = self.y - other.y }
 		}
 	}
+	vec2 impl Crunch {
+		crunch = |self, other| {
+			return self.x - self.y + other
+		}
+		name = |self| {
+			if self == 1 {
+				return "vec2"
+			} else {
+				return "vec4"
+			}
+		}
+	}
 }
 
 vec2 first = vec2 { x = 7, y = 11 }
 vec2 second = vec2 { x = 11, y = 7 }
 
 // not allowed
-// vec2 sum = first + second 
+// vec2 sum = first + second
+
+// allowed
+use has_impls.vec2_add
+vec2 sum = first + second
 
 // allowed
 use has_impls.*
-vec2 sum = first + second 
+vec2 diff = first - second 
+int crunched = first.crunch(4)
 
 trait SortAndSum = std.traits.Add + std.traits.Ord
 // can also be inline: int(&list(&(std.traits.Add + std.traits.Ord)))
@@ -85,6 +102,7 @@ int(&list(&SortAndSum)) sort_and_sum = |nums| {
 	return nums.sum()
 }
 
+// int already built-in impl on Add and Ord
 list(int) im_so_fucking_tired = [3, 1, 4, 1, 5]
 
 int unbeatable = im_so_fucking_tired.sort_and_sum()

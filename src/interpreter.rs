@@ -140,6 +140,7 @@ pub(crate) struct State<'ast> {
 
 impl<'ast> Scope<'ast> {
     pub(crate) fn share(&self) -> Self {
+        // std::time::Duration::new(secs, nanos)
         Self {
             variables: self
                 .variables
@@ -149,14 +150,14 @@ impl<'ast> Scope<'ast> {
         }
     }
 
-    fn to_module(self) -> Value<'ast> {
-        Value::Module(
-            self.variables
-                .into_iter()
-                .filter(|(_, variable)| !variable.is_private())
-                .collect(),
-        )
-    }
+    // fn to_module(self) -> Value<'ast> {
+    //     Value::Module(
+    //         self.variables
+    //             .into_iter()
+    //             .filter(|(_, variable)| !variable.is_private())
+    //             .collect(),
+    //     )
+    // }
 }
 
 impl<'ast> State<'ast> {
